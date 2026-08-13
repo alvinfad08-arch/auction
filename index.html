@@ -69,13 +69,6 @@ font-size:14.5px; letter-spacing:.3px; text-transform:uppercase; font-family:var
 /* Minimum Bid pill — green when there's no minimum, gold/locked when one is set */
 .ov-pill-minbid{border-color:#2E8266; background:rgba(46,130,111,.22); color:#3ED598;}
 .ov-pill-minbid.has-min{border-color:rgba(232,169,61,.6); background:var(--gold-soft); color:var(--gold-2);}
-/* Chroma-key mode (?chroma): these two pills sit directly on the page background with no
-   opaque card behind them, and their normal fill is deliberately translucent so it tints
-   nicely over a dark OBS scene. Over solid chroma magenta that same translucency lets the
-   magenta bleed straight through the pill, and a chroma key filter would then punch a hole
-   INSIDE it too. Force solid equivalents here so nothing but the true empty margin gets keyed. */
-html.chroma-mode .ov-pill-minbid{background:#12302A;}
-html.chroma-mode .ov-pill-minbid.has-min{background:#2A2115;}
 
 /* Snipe Delay pill — dark maroon fill with a bright red outline; solid + pulsing once live */
 .ov-pill-snipe{
@@ -902,16 +895,12 @@ connect();
 // This page is transparent by default -> perfect for OBS Browser Source, which supports
 // real alpha transparency. Some other streaming apps (e.g. TikTok LIVE Studio's "Link"
 // source) DON'T composite real transparency and just render plain white behind it instead.
-// For those, add ?chroma to the URL: the whole page background switches to a solid
-// magenta (#FF00FF) that appears NOWHERE else in this design (unlike green/blue, which
-// would collide with our own ✅ checkmark and 🛡️ shield icons) — then set that exact
-// color as the Chroma Key in TikTok Studio to cut the background out safely.
-// ?bg is separate: a dark backdrop just for eyeballing this page in a normal browser tab.
+// ?chroma (kept as the same URL param you already pasted into TikTok Studio, just changed
+// what it does) switches the page background to solid dark instead — no Chroma Key filter
+// needed on TikTok Studio's side at all, it'll just sit as a dark rounded box in your scene.
+// ?bg is the same dark backdrop, meant for eyeballing this page in a normal browser tab.
 const params = new URLSearchParams(location.search);
-if(params.has('chroma')){
-document.documentElement.classList.add('chroma-mode');
-document.documentElement.style.background = '#FF00FF';
-} else if(params.has('bg')){
+if(params.has('chroma') || params.has('bg')){
 document.documentElement.style.background =
 'radial-gradient(ellipse 700px 500px at 50% -10%, rgba(232,169,61,.10), transparent 60%), #0B0E14';
 }
