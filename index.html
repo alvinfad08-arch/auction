@@ -5,366 +5,385 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Auction Overlay</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600;700&display=swap');
 
 :root{
---dark:#181410;
---dark-2:#23190F;
---line:#3A2A18;
---gold:#E8A93D;
---gold-2:#F7C873;
---gold-soft:rgba(232,169,61,.14);
---red:#FF4747;
---red-soft:rgba(255,71,71,.10);
---green:#3ED598;
---green-soft:rgba(62,213,152,.10);
---ink:#F5EFE6;
---ink-dim:#B8A891;
---font:'Inter', sans-serif;
---font-display:'Sora', sans-serif;
---font-mono:'JetBrains Mono', monospace;
+--ink:#1B1035;            /* cartoon outline color */
+--white:#FFFFFF;
+--cream:#FFF8E7;
+--yellow:#FFD23F;
+--yellow-2:#FFE97A;
+--orange:#FF8A1F;
+--pink:#FF5DA2;
+--purple:#6A4BFF;
+--purple-2:#4325C9;
+--green:#5CF07A;
+--red:#FF4757;
+--blue:#3EC6FF;
+--font:'Fredoka', 'Inter', sans-serif;
+--font-display:'Lilita One', 'Fredoka', sans-serif;
+/* thick text outline that works in every OBS/CEF version (no paint-order needed) */
+--outline-3:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink);
+--outline-2:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),1.5px 1.5px 0 var(--ink),-1.5px 1.5px 0 var(--ink),1.5px -1.5px 0 var(--ink),-1.5px -1.5px 0 var(--ink);
 }
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 /* TRANSPARENT by default -> OBS Browser Source has real alpha-channel support, so this
-   blends straight into your scene with NO chroma key needed. Chroma key actually breaks
-   this overlay: it strips out any pixel close to that hue, which eats the green checkmark/
-   timer text and the blue shield icon too. Just add this as a plain Browser Source in OBS
-   with no filters and it will be transparent on its own.
-   Testing in a normal browser tab? Browsers can't render that transparency, so it always
-   shows plain white there — append ?bg to the URL (e.g. overlay.html?bg) to preview it
-   against a dark backdrop instead. That param is only for your own testing; leave it off
-   in OBS. */
+   blends straight into your scene with NO chroma key needed. Just add this as a plain
+   Browser Source in OBS with no filters.
+   Testing in a normal browser tab? Append ?bg to the URL (e.g. overlay.html?bg) to preview
+   it against a dark backdrop. ?chroma does the same for TikTok LIVE Studio. */
 body{
 background:transparent;
 font-family:var(--font);
 min-height:100vh;
 display:flex; align-items:center; justify-content:center;
-padding:14px;
+padding:16px;
 -webkit-font-smoothing:antialiased;
 }
 
 .ov-wrap{width:100%; max-width:390px;}
 
-/* ---------- Header (item name) — centered, bold, sits above the status pills ---------- */
-.ov-head{margin-bottom:9px; padding:0 2px; text-align:center;}
+/* ---------- Header (item name) — big cartoon game-title text ---------- */
+.ov-head{margin-bottom:12px; padding:0 2px; text-align:center;}
 .ov-item{
-font-family:var(--font-display); font-weight:800; font-size:19px; letter-spacing:.2px;
-color:var(--ink); line-height:1.25; text-shadow:0 1px 3px rgba(0,0,0,.6);
+display:inline-block;
+font-family:var(--font-display); font-weight:400; font-size:26px; letter-spacing:.6px;
+color:var(--yellow); line-height:1.2;
+text-shadow:var(--outline-3), 0 6px 0 var(--ink);
+animation:headBob 2.4s ease-in-out infinite;
 }
+@keyframes headBob{0%,100%{transform:translateY(0) rotate(-1.2deg);}50%{transform:translateY(-3px) rotate(1.2deg);}}
 
-/* ---------- Status pills: Minimum Bid + Snipe Delay — stacked, full width ---------- */
-.ov-status-row{display:flex; flex-direction:column; gap:9px; margin-bottom:10px;}
+/* ---------- Status pills: chunky sticker buttons ---------- */
+.ov-status-row{display:flex; flex-direction:column; gap:10px; margin-bottom:14px;}
 .ov-pill{
 display:flex; align-items:center; justify-content:center; gap:9px;
-border-radius:12px; padding:12px 14px; border:2px solid; font-weight:800;
-font-size:15px; letter-spacing:.5px; text-transform:uppercase; font-family:var(--font);
-text-shadow:0 1px 2px rgba(0,0,0,.4);
+border-radius:18px; padding:10px 14px; border:3.5px solid var(--ink);
+font-family:var(--font-display); font-weight:400; font-size:18px; letter-spacing:.8px;
+text-transform:uppercase; box-shadow:0 5px 0 var(--ink);
 }
-.ov-pill-icon{font-size:15px; line-height:1; flex:none;}
+.ov-pill-icon{font-size:18px; line-height:1; flex:none; filter:drop-shadow(0 2px 0 var(--ink));}
 
-/* Minimum Bid pill — green when there's no minimum, gold/locked when one is set */
-.ov-pill-minbid{border-color:#2E8266; background:rgba(46,130,111,.22); color:#3ED598;}
-.ov-pill-minbid.has-min{border-color:rgba(232,169,61,.6); background:var(--gold-soft); color:var(--gold-2);}
+/* Minimum Bid pill — green when there's no minimum, yellow/locked when one is set */
+.ov-pill-minbid{background:linear-gradient(180deg,#8CFFA0,#3FD862); color:var(--ink);}
+.ov-pill-minbid.has-min{background:linear-gradient(180deg,var(--yellow-2),var(--yellow)); color:var(--ink);}
 
-/* Snipe Delay pill — dark maroon fill with a bright red outline; solid + pulsing once live */
-.ov-pill-snipe{
-border-color:var(--red); background:#2A0D09; color:var(--ink);
-justify-content:space-between;
-}
-.ov-pill-snipe .ov-pill-text{color:var(--ink); flex:1; text-align:left; font-size:14px;}
+/* Snipe Delay pill — white sticker with red badge; turns red + wiggles once live */
+.ov-pill-snipe{background:var(--cream); color:var(--ink); justify-content:space-between;}
+.ov-pill-snipe .ov-pill-text{color:var(--ink); flex:1; text-align:left; font-size:17px;}
 .ov-pill-badge{
-background:var(--red); color:#fff; border-radius:8px; padding:4px 12px; flex:none;
-font-family:var(--font-mono); font-weight:800; font-size:14px; letter-spacing:.3px;
+background:var(--red); color:#fff; border:3px solid var(--ink); border-radius:12px;
+padding:3px 12px; flex:none; font-family:var(--font-display); font-size:17px; letter-spacing:.5px;
+text-shadow:var(--outline-2); box-shadow:0 3px 0 var(--ink);
 }
-.ov-pill-snipe.active{
-background:var(--red); border-color:var(--red); animation:pillPulseRed 1s infinite;
-}
-.ov-pill-snipe.active .ov-pill-text{color:#fff;}
-.ov-pill-snipe.active .ov-pill-badge{background:rgba(0,0,0,.25); color:#fff;}
-@keyframes pillPulseRed{0%,100%{box-shadow:0 0 0 rgba(255,71,71,0);}50%{box-shadow:0 0 16px rgba(255,71,71,.6);}}
+.ov-pill-snipe.active{background:linear-gradient(180deg,#FF7A85,var(--red)); animation:pillWiggle .6s ease-in-out infinite;}
+.ov-pill-snipe.active .ov-pill-text{color:#fff; text-shadow:var(--outline-2);}
+.ov-pill-snipe.active .ov-pill-badge{background:var(--yellow); color:var(--ink); text-shadow:none;}
+@keyframes pillWiggle{0%,100%{transform:rotate(0) scale(1);}25%{transform:rotate(-1.5deg) scale(1.02);}75%{transform:rotate(1.5deg) scale(1.02);}}
 
-/* Small tie tag — shown inside the card only during sudden-death (snipe pill above already
-   covers the snipe-zone state, so this only needs to exist for the tie phase) */
+/* Small tie tag — shown inside the card only during sudden-death */
 .tie-tag{
-text-align:center; font-weight:800; font-size:11px; letter-spacing:.5px; text-transform:uppercase;
-margin-bottom:4px; color:var(--gold);
+text-align:center; font-family:var(--font-display); font-size:15px; letter-spacing:.8px; text-transform:uppercase;
+margin-bottom:2px; color:#fff; text-shadow:var(--outline-2);
 }
 .tie-tag[hidden]{display:none;}
 
-/* ---------- Unified card (no more "floating pill" stack — one solid
-   object with its own identity: warm bronze/charcoal palette instead of
-   flat black-and-gold, subtle grain texture, corner-tag header) ---------- */
+/* ---------- Main card — chunky purple cartoon panel ---------- */
 .ov-card{
-position:relative; background:linear-gradient(165deg, var(--dark) 0%, #100D0A 100%);
-border-radius:18px; padding:14px 14px 10px; box-shadow:0 14px 32px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
-border:1.5px solid rgba(232,169,61,.45); overflow:hidden;
+position:relative; background:linear-gradient(180deg, var(--purple) 0%, var(--purple-2) 100%);
+border-radius:28px; padding:14px 14px 12px; border:4px solid var(--ink);
+box-shadow:0 8px 0 var(--ink), inset 0 4px 0 rgba(255,255,255,.25), inset 0 -6px 0 rgba(0,0,0,.18);
+overflow:hidden; transition:background .3s;
 }
-/* Subtle grain -> keeps the flat dark card from reading as a plain CSS
-   gradient box; adds a bit of printed/tactile texture like a real brand
-   asset instead of a generic dashboard panel. */
+/* polka-dot pattern (was grain) for a comic-book feel */
 .ov-card-grain{
-position:absolute; inset:0; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+position:absolute; inset:0; pointer-events:none; opacity:1;
+background-image:radial-gradient(rgba(255,255,255,.13) 2.2px, transparent 2.8px);
+background-size:18px 18px;
 }
+.ov-card > *:not(.ov-card-grain){position:relative;}
 
 .pill-closed-wrap{margin-bottom:8px;}
-.pill-closed{color:#3FCB93; font-weight:800; font-size:16px; text-transform:uppercase; letter-spacing:.3px; text-align:center;}
+.pill-closed{
+color:var(--green); font-family:var(--font-display); font-size:20px; text-transform:uppercase;
+letter-spacing:.6px; text-align:center; text-shadow:var(--outline-3);
+}
 [hidden]{display:none !important;}
 
 .timer{
-position:relative; text-align:center; font-family:var(--font-display); font-weight:800; font-size:44px;
-color:var(--green); letter-spacing:1px; text-shadow:0 0 18px rgba(62,213,152,.35);
-margin-bottom:10px; font-variant-numeric:tabular-nums;
+position:relative; text-align:center; font-family:var(--font-display); font-weight:400; font-size:58px;
+color:var(--green); letter-spacing:2px; line-height:1.1;
+text-shadow:var(--outline-3), 0 7px 0 var(--ink);
+margin-bottom:12px; font-variant-numeric:tabular-nums;
 }
-.timer-divider{height:1px; background:rgba(232,169,61,.35); margin:0 -14px 12px;}
+.timer-divider{height:0; border-top:3px dashed rgba(255,255,255,.4); margin:0 4px 12px;}
 
 .board{display:flex; flex-direction:column; position:relative;}
 .row{
-display:flex; align-items:center; gap:10px; background:var(--dark-2);
-border-radius:12px; padding:9px 12px; margin-bottom:8px; border:1.5px solid var(--line);
+display:flex; align-items:center; gap:10px; background:var(--cream);
+border-radius:18px; padding:8px 10px; margin-bottom:10px; border:3px solid var(--ink);
+box-shadow:0 4px 0 var(--ink);
 will-change:transform;
 }
-.row.rank-1{
-border-color:#B99128; background:linear-gradient(90deg, #4A3A00, #2A2200 85%);
-}
-.row.rank-2{
-border-color:#8C8C93; background:linear-gradient(90deg, #444448, #333336 85%);
-}
-.row.rank-3{
-border-color:#A6642F; background:linear-gradient(90deg, #4A2E10, #30200F 85%);
-}
+.row.rank-1{background:linear-gradient(180deg,#FFF07A,#FFC93C);}
+.row.rank-2{background:linear-gradient(180deg,#F2F6FC,#C6D2E6);}
+.row.rank-3{background:linear-gradient(180deg,#FFCB8A,#F59A4A);}
 
-/* Rank badge — real medal emoji reads as an actual medal at a glance,
-   no custom shape needed to fake it. */
+/* Rank badge — medal emoji with a cartoon drop */
 .medal{
-width:26px; flex:none; display:flex; align-items:center; justify-content:center;
-font-size:22px; line-height:1;
+width:30px; flex:none; display:flex; align-items:center; justify-content:center;
+font-family:var(--font-display); font-size:26px; line-height:1; color:var(--ink);
+filter:drop-shadow(0 2px 0 var(--ink));
 }
 
 .avatar{
-width:36px; height:36px; border-radius:50%; object-fit:cover; flex:none;
-background:#0D0B08; border:2px solid var(--line); display:flex; align-items:center; justify-content:center;
-font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--ink-dim);
+width:40px; height:40px; border-radius:50%; object-fit:cover; flex:none;
+background:var(--blue); border:3px solid var(--ink); display:flex; align-items:center; justify-content:center;
+font-family:var(--font-display); font-size:15px; color:#fff; text-shadow:var(--outline-2);
 }
 
-.name{flex:1; font-weight:800; font-size:16px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font); text-shadow:0 1px 2px rgba(0,0,0,.5);}
+.name{
+flex:1; font-family:var(--font); font-weight:700; font-size:17px; color:var(--ink);
+overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
 
 .points{
-display:flex; align-items:center; gap:5px; font-family:var(--font-mono); font-weight:800;
-font-size:17px; color:var(--gold-2); text-shadow:0 1px 2px rgba(0,0,0,.5);
+display:flex; align-items:center; gap:5px; font-family:var(--font-display); font-weight:400;
+font-size:18px; color:var(--ink); background:#fff; border:3px solid var(--ink);
+border-radius:999px; padding:2px 10px 2px 12px; box-shadow:0 3px 0 var(--ink);
 }
-.points svg{width:14px; height:14px; flex:none;}
+.points svg{width:18px; height:18px; flex:none; color:var(--yellow);}
 
-.empty{text-align:center; color:var(--ink-dim); font-size:14px; padding:10px 0;}
+.empty{
+text-align:center; color:#fff; font-family:var(--font-display); font-size:18px; padding:10px 0;
+text-shadow:var(--outline-2);
+}
 
 .footer{
-text-align:center; color:var(--ink-dim); font-size:11.5px; font-weight:600; font-family:var(--font-mono);
-letter-spacing:.3px; margin-top:6px; padding:6px 0; border-top:1px solid var(--line);
-border-radius:0 0 10px 10px; background:rgba(255,255,255,.02);
+text-align:center; color:#fff; font-size:14px; font-weight:700; font-family:var(--font);
+letter-spacing:.3px; margin-top:4px; padding:7px 0; border-radius:14px;
+background:rgba(27,16,53,.45); border:2.5px solid var(--ink);
 }
 
-/* ---------- New row entrance animation ---------- */
-.row.entering{animation:rowEnter .38s cubic-bezier(.2,.8,.3,1.3);}
+/* ---------- New row entrance animation (bouncy) ---------- */
+.row.entering{animation:rowEnter .5s cubic-bezier(.3,1.7,.5,1);}
 @keyframes rowEnter{
-0%{opacity:0; transform:translateY(-8px) scale(.94);}
-100%{opacity:1; transform:translateY(0) scale(1);}
+0%{opacity:0; transform:translateY(-14px) scale(.7) rotate(-4deg);}
+100%{opacity:1; transform:translateY(0) scale(1) rotate(0);}
 }
 .row.leaving{animation:rowLeave .3s ease forwards;}
 @keyframes rowLeave{
-to{opacity:0; transform:scale(.92); margin-bottom:0; padding-top:0; padding-bottom:0; height:0;}
+to{opacity:0; transform:scale(.6) rotate(6deg); margin-bottom:0; padding-top:0; padding-bottom:0; height:0;}
 }
 
-/* ---------- Glow flash when a gift comes in ---------- */
-.row.pulse{animation:rowPulse .7s ease;}
+/* ---------- Pop when a gift comes in ---------- */
+.row.pulse{animation:rowPulse .6s cubic-bezier(.3,1.6,.5,1);}
 @keyframes rowPulse{
-0%{box-shadow:0 0 0 0 rgba(232,169,61,0);}
-30%{box-shadow:0 0 0 6px rgba(232,169,61,.35);}
-100%{box-shadow:0 0 0 0 rgba(232,169,61,0);}
+0%{transform:scale(1); box-shadow:0 4px 0 var(--ink);}
+30%{transform:scale(1.05); box-shadow:0 4px 0 var(--ink), 0 0 0 6px rgba(255,210,63,.85);}
+100%{transform:scale(1); box-shadow:0 4px 0 var(--ink);}
 }
-.points.bump{animation:pointsBump .5s ease;}
+.points.bump{animation:pointsBump .5s cubic-bezier(.3,1.8,.5,1);}
 @keyframes pointsBump{
-0%{transform:scale(1);}
-35%{transform:scale(1.28); color:#FFD27A;}
-100%{transform:scale(1); color:var(--gold);}
+0%{transform:scale(1) rotate(0);}
+35%{transform:scale(1.35) rotate(-6deg); background:var(--yellow);}
+100%{transform:scale(1) rotate(0); background:#fff;}
 }
 
 /* ---------- Unified timer: ONE display, color-coded by phase ---------- */
-/* green = normal countdown, red = snipe delay, yellow = tie resolving */
-.timer.phase-white{color:var(--green); text-shadow:0 0 18px rgba(62,213,152,.35); animation:none;}
-.timer.phase-red{color:var(--red); text-shadow:0 0 22px rgba(255,71,71,.6); animation:timerTense .9s infinite;}
-.timer.phase-yellow{color:var(--gold); text-shadow:0 0 22px rgba(232,169,61,.55); animation:timerTie 1.1s infinite;}
+/* green = normal countdown, red card = snipe delay, orange card = tie resolving */
+.timer.phase-white{color:var(--green); animation:none;}
+.timer.phase-red{color:#fff; animation:timerTense .5s infinite;}
+.timer.phase-yellow{color:var(--yellow-2); animation:timerTie .9s infinite;}
 
 @keyframes timerTense{
-0%,100%{transform:translateX(0) scale(1);}
-20%{transform:translateX(-2px) scale(1.03);}
-40%{transform:translateX(2px) scale(1.03);}
-60%{transform:translateX(-1px) scale(1.04);}
-80%{transform:translateX(1px) scale(1.02);}
+0%,100%{transform:translateX(0) rotate(0) scale(1);}
+25%{transform:translateX(-3px) rotate(-2deg) scale(1.05);}
+75%{transform:translateX(3px) rotate(2deg) scale(1.05);}
 }
 @keyframes timerTie{
-0%,100%{transform:scale(1); opacity:1;}
-50%{transform:scale(1.05); opacity:.8;}
+0%,100%{transform:scale(1) rotate(0);}
+50%{transform:scale(1.1) rotate(-2deg);}
 }
 
-.ov-card.snipe-zone{border-color:rgba(255,71,71,.6); animation:cardPulseRed 1s infinite;}
-.ov-card.tie-zone{border-color:rgba(232,169,61,.6); animation:cardPulseGold 1.2s infinite;}
-@keyframes cardPulseRed{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.4);}50%{box-shadow:0 10px 24px rgba(0,0,0,.4), 0 0 22px rgba(255,59,59,.5);}}
-@keyframes cardPulseGold{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.4);}50%{box-shadow:0 10px 24px rgba(0,0,0,.4), 0 0 22px rgba(232,169,61,.45);}}
+.ov-card.snipe-zone{background:linear-gradient(180deg,#FF6B6B 0%,#D81E3C 100%); animation:cardShake 1s infinite;}
+.ov-card.tie-zone{background:linear-gradient(180deg,#FFAE42 0%,#F0661F 100%); animation:cardBounce 1.1s infinite;}
+@keyframes cardShake{0%,100%{transform:rotate(0);}10%{transform:rotate(-.8deg);}20%{transform:rotate(.8deg);}30%{transform:rotate(0);}}
+@keyframes cardBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+
+/* ---------- Shared spinning sun-ray backdrop ---------- */
+.rays{
+position:absolute; left:50%; top:50%; width:220vmax; height:220vmax; margin:-110vmax 0 0 -110vmax;
+background:repeating-conic-gradient(from 0deg, rgba(255,233,122,.22) 0deg 10deg, transparent 10deg 20deg);
+animation:raysSpin 18s linear infinite; pointer-events:none;
+}
+@keyframes raysSpin{to{transform:rotate(360deg);}}
 
 /* ---------- Winner screen ---------- */
 .winner-screen{
 position:fixed; inset:0; z-index:999; display:flex; flex-direction:column;
 align-items:center; justify-content:center; overflow:hidden;
-background:radial-gradient(ellipse at center, rgba(25,18,6,.88), rgba(0,0,0,.94));
+background:radial-gradient(circle at center, rgba(120,90,255,1), rgba(50,22,130,1));
 animation:winnerFadeIn .5s ease;
 }
+.winner-screen > *:not(.rays):not(.confetti-layer){position:relative;}
 .winner-screen[hidden]{display:none;}
-@keyframes winnerFadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes winnerFadeIn{from{opacity:0; transform:scale(1.1);}to{opacity:1; transform:scale(1);}}
 
 .confetti-layer{position:absolute; inset:0; pointer-events:none; overflow:hidden;}
-.confetti-piece{position:absolute; top:-10%; animation-name:confettiFall; animation-timing-function:linear; animation-iteration-count:infinite;}
+.confetti-piece{position:absolute; top:-10%; filter:drop-shadow(0 2px 0 var(--ink)); animation-name:confettiFall; animation-timing-function:linear; animation-iteration-count:infinite;}
 @keyframes confettiFall{
 0%{transform:translateY(-10vh) translateX(0) rotate(0deg); opacity:0;}
-8%{opacity:.95;}
-100%{transform:translateY(115vh) translateX(var(--drift,20px)) rotate(360deg); opacity:.35;}
+8%{opacity:1;}
+100%{transform:translateY(115vh) translateX(var(--drift,20px)) rotate(360deg); opacity:.5;}
 }
 
-.crown{font-size:52px; margin-bottom:4px; filter:drop-shadow(0 0 14px rgba(232,169,61,.7)); animation:crownBounce 1.4s ease-in-out infinite;}
-@keyframes crownBounce{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-8px) rotate(3deg);}}
+.crown{font-size:60px; margin-bottom:2px; filter:drop-shadow(0 4px 0 var(--ink)); animation:crownBounce 1s ease-in-out infinite;}
+@keyframes crownBounce{0%,100%{transform:translateY(0) rotate(-8deg);}50%{transform:translateY(-12px) rotate(8deg);}}
 
 .winner-title{
-font-family:var(--font-display); font-weight:800; font-size:34px; letter-spacing:2px; color:var(--gold);
-margin-bottom:18px; text-shadow:0 0 20px rgba(232,169,61,.8), 0 0 40px rgba(232,169,61,.4);
-animation:titleGlow 1.6s ease-in-out infinite;
+font-family:var(--font-display); font-weight:400; font-size:48px; letter-spacing:3px; color:var(--yellow);
+margin-bottom:18px; text-shadow:var(--outline-3), 0 7px 0 var(--ink);
+animation:titlePop 1.2s ease-in-out infinite;
 }
-@keyframes titleGlow{
-0%,100%{text-shadow:0 0 20px rgba(232,169,61,.8), 0 0 40px rgba(232,169,61,.4);}
-50%{text-shadow:0 0 30px rgba(232,169,61,1), 0 0 60px rgba(232,169,61,.6);}
-}
+@keyframes titlePop{0%,100%{transform:scale(1) rotate(-2deg);}50%{transform:scale(1.08) rotate(2deg);}}
+/* kept so the tie title's existing animation reference still resolves */
+@keyframes titleGlow{0%,100%{transform:scale(1) rotate(-2deg);}50%{transform:scale(1.06) rotate(2deg);}}
 
 .winner-avatar-wrap{
-width:130px; height:130px; border-radius:50%; padding:4px; margin-bottom:16px;
-background:linear-gradient(135deg, var(--gold), #fff2c9, var(--gold));
-animation:ringPulse 1.6s ease-in-out infinite; display:flex; align-items:center; justify-content:center;
+width:140px; height:140px; border-radius:50%; padding:6px; margin-bottom:16px;
+background:var(--yellow); border:5px solid var(--ink); box-shadow:0 8px 0 var(--ink);
+animation:avatarWobble 1.6s ease-in-out infinite; display:flex; align-items:center; justify-content:center;
 }
-@keyframes ringPulse{
-0%,100%{box-shadow:0 0 18px rgba(232,169,61,.55);}
-50%{box-shadow:0 0 34px rgba(232,169,61,.9);}
-}
+@keyframes avatarWobble{0%,100%{transform:rotate(-4deg);}50%{transform:rotate(4deg);}}
 .winner-avatar-wrap img, .winner-avatar-wrap .fallback{
 width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;
-background:#0F1216; border:3px solid #14171C;
+background:var(--blue); border:4px solid var(--ink);
 }
 .winner-avatar-wrap .fallback{
 display:flex; align-items:center; justify-content:center;
-font-family:var(--font); font-weight:700; font-size:38px; color:var(--ink-dim);
+font-family:var(--font-display); font-size:44px; color:#fff; text-shadow:var(--outline-3);
 }
 
-.winner-name{font-weight:800; font-size:22px; color:#fff; margin-bottom:14px; text-shadow:0 0 10px rgba(0,0,0,.6);}
+.winner-name{
+font-family:var(--font-display); font-size:30px; color:#fff; margin-bottom:16px;
+text-shadow:var(--outline-3), 0 5px 0 var(--ink);
+}
 
 .winner-coins-badge{
-display:flex; align-items:center; gap:8px; background:rgba(232,169,61,.12);
-border:2px solid var(--gold); padding:10px 24px; border-radius:30px;
-box-shadow:0 0 20px rgba(232,169,61,.4); font-family:var(--font-mono); font-weight:800;
-font-size:20px; color:var(--gold); animation:badgePulse 1.4s ease-in-out infinite;
+display:flex; align-items:center; gap:8px; background:var(--yellow);
+border:4px solid var(--ink); padding:8px 26px; border-radius:999px;
+box-shadow:0 6px 0 var(--ink); font-family:var(--font-display); font-weight:400;
+font-size:28px; color:var(--ink); animation:badgePulse 1s ease-in-out infinite;
 }
-@keyframes badgePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
-.winner-coins-badge svg{width:18px; height:18px;}
+@keyframes badgePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+.winner-coins-badge svg{width:24px; height:24px; color:var(--orange);}
 
 /* ---------- TIE intro screen (plays once when tie sudden-death starts) ---------- */
 .tie-intro-screen{
 position:fixed; inset:0; z-index:999; display:flex; flex-direction:column;
 align-items:center; justify-content:center; overflow:hidden;
-background:radial-gradient(ellipse at center, rgba(40,28,4,.9), rgba(0,0,0,.95));
+background:radial-gradient(circle at center, rgba(255,160,50,1), rgba(210,70,25,1));
 animation:tieIntroFade .4s ease;
 }
+.tie-intro-screen > *:not(.rays){position:relative;}
 .tie-intro-screen[hidden]{display:none;}
 .tie-intro-screen.hiding{animation:tieIntroOut .4s ease forwards;}
 @keyframes tieIntroFade{from{opacity:0;}to{opacity:1;}}
 @keyframes tieIntroOut{from{opacity:1;}to{opacity:0;}}
 
-.tie-vs-stage{position:relative; display:flex; align-items:center; justify-content:center; gap:26px; min-height:150px;}
+.tie-vs-stage{position:relative; display:flex; align-items:center; justify-content:center; gap:26px; min-height:160px;}
 .tie-vs-stage.tie-shake{animation:tieShake .5s ease;}
 @keyframes tieShake{
 0%,100%{transform:translate(0,0);}
-10%{transform:translate(-6px,2px);} 20%{transform:translate(6px,-2px);}
-30%{transform:translate(-5px,1px);} 40%{transform:translate(5px,-1px);}
-50%{transform:translate(-3px,1px);} 60%{transform:translate(3px,-1px);}
+10%{transform:translate(-8px,3px);} 20%{transform:translate(8px,-3px);}
+30%{transform:translate(-6px,2px);} 40%{transform:translate(6px,-2px);}
+50%{transform:translate(-4px,1px);} 60%{transform:translate(4px,-1px);}
 70%{transform:translate(-2px,0);} 80%{transform:translate(2px,0);}
 }
 
-.tie-fighter{display:flex; flex-direction:column; align-items:center; gap:8px; width:108px;}
-.tie-fighter.left{animation:tieSlideLeft .55s cubic-bezier(.2,.7,.3,1.3);}
-.tie-fighter.right{animation:tieSlideRight .55s cubic-bezier(.2,.7,.3,1.3);}
-.tie-fighter.center{animation:tieFadeCenter .5s .12s cubic-bezier(.2,.7,.3,1.3) both;}
-@keyframes tieSlideLeft{0%{opacity:0; transform:translateX(-150px) rotate(-8deg);}100%{opacity:1; transform:translateX(0) rotate(0);}}
-@keyframes tieSlideRight{0%{opacity:0; transform:translateX(150px) rotate(8deg);}100%{opacity:1; transform:translateX(0) rotate(0);}}
-@keyframes tieFadeCenter{0%{opacity:0; transform:translateY(14px) scale(.7);}100%{opacity:1; transform:translateY(0) scale(1);}}
+.tie-fighter{display:flex; flex-direction:column; align-items:center; gap:8px; width:110px;}
+.tie-fighter.left{animation:tieSlideLeft .55s cubic-bezier(.2,.7,.3,1.4);}
+.tie-fighter.right{animation:tieSlideRight .55s cubic-bezier(.2,.7,.3,1.4);}
+.tie-fighter.center{animation:tieFadeCenter .5s .12s cubic-bezier(.2,.7,.3,1.4) both;}
+@keyframes tieSlideLeft{0%{opacity:0; transform:translateX(-160px) rotate(-20deg);}100%{opacity:1; transform:translateX(0) rotate(0);}}
+@keyframes tieSlideRight{0%{opacity:0; transform:translateX(160px) rotate(20deg);}100%{opacity:1; transform:translateX(0) rotate(0);}}
+@keyframes tieFadeCenter{0%{opacity:0; transform:translateY(20px) scale(.5);}100%{opacity:1; transform:translateY(0) scale(1);}}
 
 .tie-multi-label{
-position:absolute; top:-34px; left:50%; transform:translateX(-50%);
-font-family:var(--font-mono); font-weight:800; font-size:13px; letter-spacing:1px;
-color:#1a1305; background:var(--gold); padding:6px 16px; border-radius:20px;
-box-shadow:0 0 20px rgba(232,169,61,.6); white-space:nowrap; z-index:2;
-opacity:0; animation:tieMultiLabelIn .4s .15s ease forwards;
+position:absolute; top:-38px; left:50%; transform:translateX(-50%);
+font-family:var(--font-display); font-size:18px; letter-spacing:1px;
+color:var(--ink); background:var(--yellow); padding:4px 18px; border-radius:999px;
+border:3.5px solid var(--ink); box-shadow:0 4px 0 var(--ink); white-space:nowrap; z-index:2;
+opacity:0; animation:tieMultiLabelIn .4s .15s cubic-bezier(.3,1.6,.5,1) forwards;
 }
-@keyframes tieMultiLabelIn{from{opacity:0; transform:translateX(-50%) translateY(8px);}to{opacity:1; transform:translateX(-50%) translateY(0);}}
+@keyframes tieMultiLabelIn{from{opacity:0; transform:translateX(-50%) translateY(10px) scale(.6);}to{opacity:1; transform:translateX(-50%) translateY(0) scale(1);}}
 
 .tie-fighter .avatar-wrap{
-width:88px; height:88px; border-radius:50%; padding:3px; flex:none;
-background:linear-gradient(135deg, var(--gold), #fff2c9, var(--gold));
-box-shadow:0 0 22px rgba(232,169,61,.55); display:flex; align-items:center; justify-content:center;
+width:92px; height:92px; border-radius:50%; padding:4px; flex:none;
+background:var(--yellow); border:4px solid var(--ink); box-shadow:0 6px 0 var(--ink);
+display:flex; align-items:center; justify-content:center;
 }
 .tie-fighter .avatar-wrap img, .tie-fighter .avatar-wrap .fb{
 width:100%; height:100%; border-radius:50%; object-fit:cover; display:flex;
-align-items:center; justify-content:center; background:#0F1216; border:3px solid #14171C;
-font-weight:700; font-size:26px; color:var(--ink-dim);
+align-items:center; justify-content:center; background:var(--blue); border:3px solid var(--ink);
+font-family:var(--font-display); font-size:28px; color:#fff; text-shadow:var(--outline-2);
 }
-.tie-fighter .fname{font-weight:800; font-size:13.5px; color:#fff; max-width:108px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-shadow:0 0 8px rgba(0,0,0,.6);}
-.tie-fighter .fcoins{font-family:var(--font-mono); font-weight:800; font-size:13px; color:var(--gold);}
+.tie-fighter .fname{
+font-family:var(--font-display); font-size:16px; color:#fff; max-width:110px; overflow:hidden;
+text-overflow:ellipsis; white-space:nowrap; text-shadow:var(--outline-2); padding:2px 3px;
+}
+.tie-fighter .fcoins{
+font-family:var(--font-display); font-size:15px; color:var(--ink); background:#fff;
+border:3px solid var(--ink); border-radius:999px; padding:1px 10px; box-shadow:0 3px 0 var(--ink);
+}
 
 .tie-vs-badge{
-position:absolute; left:50%; top:44px; transform:translate(-50%,-50%) scale(0);
-width:52px; height:52px; border-radius:50%; background:var(--gold); color:#1a1305;
-display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;
-box-shadow:0 0 24px rgba(232,169,61,.85); z-index:2;
+position:absolute; left:50%; top:48px; transform:translate(-50%,-50%) scale(0);
+width:62px; height:62px; border-radius:50%; background:var(--red); color:#fff;
+border:4px solid var(--ink); box-shadow:0 5px 0 var(--ink);
+display:flex; align-items:center; justify-content:center;
+font-family:var(--font-display); font-size:24px; text-shadow:var(--outline-2); z-index:2;
 animation:vsPop .5s .35s cubic-bezier(.3,1.6,.4,1) forwards;
 }
-@keyframes vsPop{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg); opacity:0;}70%{transform:translate(-50%,-50%) scale(1.25) rotate(6deg); opacity:1;}100%{transform:translate(-50%,-50%) scale(1) rotate(0); opacity:1;}}
+@keyframes vsPop{0%{transform:translate(-50%,-50%) scale(0) rotate(-40deg); opacity:0;}70%{transform:translate(-50%,-50%) scale(1.35) rotate(10deg); opacity:1;}100%{transform:translate(-50%,-50%) scale(1) rotate(-6deg); opacity:1;}}
 
 .tie-flash{
-position:absolute; left:50%; top:44px; width:10px; height:10px; border-radius:50%;
+position:absolute; left:50%; top:48px; width:10px; height:10px; border-radius:50%;
 transform:translate(-50%,-50%);
-background:radial-gradient(circle, rgba(255,255,255,.95), rgba(232,169,61,.5) 40%, transparent 70%);
+background:radial-gradient(circle, rgba(255,255,255,1), rgba(255,233,122,.6) 40%, transparent 70%);
 animation:tieFlash .6s .35s ease-out forwards; pointer-events:none;
 }
-@keyframes tieFlash{0%{width:10px; height:10px; opacity:0;}30%{opacity:1;}100%{width:320px; height:320px; opacity:0;}}
+@keyframes tieFlash{0%{width:10px; height:10px; opacity:0;}30%{opacity:1;}100%{width:340px; height:340px; opacity:0;}}
 
-.tie-burst-layer{position:absolute; left:50%; top:44px; width:0; height:0; pointer-events:none;}
-.tie-particle{position:absolute; left:0; top:0; opacity:0; animation:tieParticle .8s ease-out forwards;}
+.tie-burst-layer{position:absolute; left:50%; top:48px; width:0; height:0; pointer-events:none;}
+.tie-particle{position:absolute; left:0; top:0; opacity:0; filter:drop-shadow(0 2px 0 var(--ink)); animation:tieParticle .8s ease-out forwards;}
 @keyframes tieParticle{
 0%{transform:translate(0,0) scale(.4); opacity:0;}
 15%{opacity:1;}
-100%{transform:translate(var(--tx),var(--ty)) scale(1); opacity:0;}
+100%{transform:translate(var(--tx),var(--ty)) scale(1.1); opacity:0;}
 }
 
 .tie-title{
-font-family:var(--font-display); font-weight:800; font-size:36px; letter-spacing:2px; color:var(--gold);
-margin-top:20px; text-shadow:0 0 20px rgba(232,169,61,.8), 0 0 40px rgba(232,169,61,.4);
-opacity:0; animation:tieTitleIn .45s .6s ease forwards, titleGlow 1.6s 1.05s ease-in-out infinite;
+font-family:var(--font-display); font-weight:400; font-size:46px; letter-spacing:2px; color:var(--yellow);
+margin-top:22px; text-shadow:var(--outline-3), 0 7px 0 var(--ink);
+opacity:0; animation:tieTitleIn .45s .6s cubic-bezier(.3,1.6,.5,1) forwards, titleGlow 1.2s 1.05s ease-in-out infinite;
 }
-@keyframes tieTitleIn{0%{opacity:0; transform:scale(.6) translateY(10px);}100%{opacity:1; transform:scale(1) translateY(0);}}
+@keyframes tieTitleIn{0%{opacity:0; transform:scale(.4) rotate(-10deg);}100%{opacity:1; transform:scale(1) rotate(-2deg);}}
 
 .tie-subtitle{
-font-weight:700; font-size:13.5px; color:var(--ink-dim); letter-spacing:.4px; text-transform:uppercase;
-margin-top:8px; opacity:0; animation:tieSubIn .4s .95s ease forwards;
+font-family:var(--font-display); font-size:18px; color:var(--ink); letter-spacing:.6px; text-transform:uppercase;
+margin-top:12px; background:#fff; border:3.5px solid var(--ink); border-radius:999px; padding:4px 18px;
+box-shadow:0 4px 0 var(--ink);
+opacity:0; animation:tieSubIn .4s .95s cubic-bezier(.3,1.6,.5,1) forwards;
 }
-@keyframes tieSubIn{from{opacity:0; transform:translateY(6px);}to{opacity:1; transform:translateY(0);}}
+@keyframes tieSubIn{from{opacity:0; transform:translateY(10px) scale(.7);}to{opacity:1; transform:translateY(0) scale(1);}}
 
 .disconnected-note{
-position:fixed; bottom:10px; left:10px; font-family:var(--font-mono); font-size:11px;
-color:var(--ink-dim); background:rgba(0,0,0,.4); padding:5px 10px; border-radius:6px;
+position:fixed; bottom:10px; left:10px; font-family:var(--font); font-weight:700; font-size:12px;
+color:var(--ink); background:var(--yellow); border:2.5px solid var(--ink); padding:4px 10px; border-radius:10px;
+box-shadow:0 3px 0 var(--ink);
 }
 </style>
 </head>
@@ -409,6 +428,7 @@ color:var(--ink-dim); background:rgba(0,0,0,.4); padding:5px 10px; border-radius
 
 <!-- ================= WINNER SCREEN ================= -->
 <div class="winner-screen" id="ovWinnerScreen" hidden>
+<div class="rays"></div>
 <div class="confetti-layer" id="ovConfetti"></div>
 <div class="crown">👑</div>
 <div class="winner-title">WINNER!</div>
@@ -416,12 +436,13 @@ color:var(--ink-dim); background:rgba(0,0,0,.4); padding:5px 10px; border-radius
 <div class="winner-name" id="ovWinnerName">@username</div>
 <div class="winner-coins-badge">
 <span id="ovWinnerCoins">0</span>
-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>
+<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="#1B1035" stroke-width="2.5"/></svg>
 </div>
 </div>
 
 <!-- ================= TIE INTRO SCREEN (plays once entering sudden-death) ================= -->
 <div class="tie-intro-screen" id="ovTieIntro" hidden>
+<div class="rays"></div>
 <div class="tie-vs-stage" id="ovTieVsStage"></div>
 <div class="tie-title">🤝 IT'S A TIE!</div>
 <div class="tie-subtitle">Sudden Death — Gift Now!</div>
@@ -444,7 +465,7 @@ let socket = null;
 // rebuilding everything from scratch every time new data comes in.
 const rows = new Map(); // username -> { el, coinsEl, avatarEl, lastCoins }
 
-const COIN_SVG = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><text x="12" y="16.5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" text-anchor="middle" fill="rgba(0,0,0,.55)">$</text></svg>`;
+const COIN_SVG = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke="#1B1035" stroke-width="2.5"/><text x="12" y="16.5" font-family="Lilita One, sans-serif" font-size="12" text-anchor="middle" fill="#1B1035">$</text></svg>`;
 
 function initials(name){ return (name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
 function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -898,7 +919,7 @@ connect();
 const params = new URLSearchParams(location.search);
 if(params.has('chroma') || params.has('bg')){
 document.documentElement.style.background =
-'radial-gradient(ellipse 700px 500px at 50% -10%, rgba(232,169,61,.10), transparent 60%), #0B0E14';
+'radial-gradient(ellipse 700px 500px at 50% -10%, rgba(255,255,255,.35), transparent 60%), #4FB8F0';
 }
 </script>
 </body>
