@@ -95,8 +95,30 @@ text-align:center; font-family:var(--font-display); font-size:58px; letter-spaci
 color:var(--white); text-shadow:var(--outline), 0 0 18px rgba(255,122,26,.55), 4px 4px 0 var(--ember);
 margin:2px 0 10px; font-variant-numeric:tabular-nums;
 }
-/* no pressure effects: every phase looks the same */
-.timer.phase-white, .timer.phase-red, .timer.phase-yellow{animation:none;}
+/* phase visuals: normal = white, extra time = red + shake, tie = gold pulse */
+.timer.phase-white{animation:none;}
+.timer.phase-red{
+color:#fff; animation:timerTense .45s infinite;
+text-shadow:var(--outline), 0 0 24px rgba(232,67,46,.95), 4px 4px 0 #7A1408;
+}
+.timer.phase-yellow{color:var(--flame-2); animation:timerTie .9s infinite; text-shadow:var(--outline), 0 0 22px rgba(255,179,71,.9), 4px 4px 0 var(--ember);}
+@keyframes timerTense{0%,100%{transform:translateX(0) scale(1);}25%{transform:translateX(-3px) scale(1.06);}75%{transform:translateX(3px) scale(1.06);}}
+@keyframes timerTie{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.timer-label .lbl-snipe, .timer-label .lbl-tie{display:none;}
+.ov-card.snipe-zone .timer-label .lbl-normal, .ov-card.tie-zone .timer-label .lbl-normal{display:none;}
+.ov-card.snipe-zone .timer-label .lbl-snipe{display:inline-block;}
+.ov-card.tie-zone .timer-label .lbl-tie{display:inline-block;}
+.ov-card.snipe-zone .timer-label, .ov-card.tie-zone .timer-label{font-family:var(--font-display); font-size:20px; letter-spacing:3px; text-shadow:var(--outline);}
+.ov-card.snipe-zone .timer-label{color:#FF5A44; animation:blink .6s infinite;}
+.ov-card.tie-zone .timer-label{color:var(--flame-2);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+.ov-card.snipe-zone{
+background:linear-gradient(160deg, #4A1410 0%, #2A0D0A 45%, var(--ink) 100%);
+box-shadow:0 0 0 2px var(--ember), 0 8px 0 rgba(0,0,0,.45), 0 0 34px rgba(232,67,46,.75);
+animation:cardAlarm .8s infinite;
+}
+.ov-card.tie-zone{box-shadow:0 0 0 2px var(--flame-2), 0 8px 0 rgba(0,0,0,.45), 0 0 30px rgba(255,179,71,.6);}
+@keyframes cardAlarm{0%,100%{box-shadow:0 0 0 2px var(--ember), 0 8px 0 rgba(0,0,0,.45), 0 0 18px rgba(232,67,46,.4);}50%{box-shadow:0 0 0 2px var(--ember), 0 8px 0 rgba(0,0,0,.45), 0 0 40px rgba(232,67,46,.95);}}
 .timer-divider{height:3px; margin:0 0 12px; background:linear-gradient(90deg, transparent, var(--flame), transparent); transform:skewX(-30deg);}
 
 .board{display:flex; flex-direction:column; position:relative;}
@@ -257,7 +279,7 @@ opacity:0; animation:popIn .35s 1.15s ease forwards;
 <svg class="shuriken left" viewBox="0 0 24 24"><path d="M12 1 14 10 23 12 14 14 12 23 10 14 1 12 10 10Z" fill="#9AA4AF" stroke="#0F1114" stroke-width="1"/><circle cx="12" cy="12" r="2" fill="#0F1114"/></svg>
 <div class="pill-closed-wrap" id="ovClosedPill" hidden><div class="pill-closed" id="ovClosedText"></div></div>
 <div class="tie-tag" id="ovPhaseLabel" hidden></div>
-<div class="timer-label">Session</div>
+<div class="timer-label"><span class="lbl-normal">Session</span><span class="lbl-snipe">⚠ EXTRA TIME ⚠</span><span class="lbl-tie">TIED — OVERTIME</span></div>
 <div class="timer phase-white" id="ovTime">00:00</div>
 <div class="timer-divider"></div>
 <div class="board" id="ovBoard"><div class="empty" id="ovEmpty">No supporters yet</div></div>
