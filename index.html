@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Top Supporter Overlay</title>
+<title>Live Overlay</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@600;700;800&display=swap');
 
@@ -169,7 +169,7 @@ animation:feedIn .4s cubic-bezier(.2,.9,.3,1.3);
 @keyframes feedIn{from{opacity:0; transform:translateX(-50px) skewX(-15deg);}to{opacity:1; transform:none;}}
 @keyframes feedOut{to{opacity:0; transform:translateX(40px);}}
 
-/* ---------- Top Supporter screen ---------- */
+/* ---------- Winner screen ---------- */
 .winner-screen{
 position:fixed; inset:0; z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
 background:radial-gradient(circle at center, #3A1A0C 0%, #160D08 50%, #08070A 100%);
@@ -241,7 +241,7 @@ opacity:0; animation:popIn .35s 1.15s ease forwards;
 
 <div class="ov-wrap">
 <div class="scroll">
-<div class="scroll-title"><span class="kanji">忍</span>TOP SUPPORTER</div>
+<div class="scroll-title"><span class="kanji">忍</span>LIVE</div>
 <div class="scroll-sub">Thank you for the support</div>
 </div>
 <span class="data-only" id="ovItemName"></span>
@@ -260,20 +260,20 @@ opacity:0; animation:popIn .35s 1.15s ease forwards;
 <div class="timer-label">Session</div>
 <div class="timer phase-white" id="ovTime">00:00</div>
 <div class="timer-divider"></div>
-<div class="board" id="ovBoard"><div class="empty" id="ovEmpty">No supporters yet</div></div>
+<div class="board" id="ovBoard"><div class="empty" id="ovEmpty">Waiting...</div></div>
 <div class="footer" id="ovTotal">Total participants: 0</div>
 </div>
 
 <div class="bid-feed" id="ovBidFeed"></div>
 </div>
 
-<!-- ================= TOP SUPPORTER SCREEN ================= -->
+<!-- ================= WINNER SCREEN ================= -->
 <div class="winner-screen" id="ovWinnerScreen" hidden>
 <div class="portal"><span></span><span></span><span></span></div>
 <div class="confetti-layer" id="ovConfetti"></div>
 <div class="winner-flash"></div>
 <div class="crown">👑</div>
-<div class="winner-title">TOP SUPPORTER!</div>
+<div class="winner-title">#1</div>
 <div class="winner-sub">THIS SESSION</div>
 <div class="winner-avatar-wrap" id="ovWinnerAvatarWrap"></div>
 <div class="winner-name" id="ovWinnerName">@username</div>
@@ -688,7 +688,7 @@ document.getElementById('connNote').style.display = 'none';
 if(s.tieActive && s.tieRound && s.tieRound !== lastTieRound){
 const topCoins = (s.board && s.board.length) ? s.board[0].coins : null;
 const fighters = topCoins!=null ? s.board.filter(p => p.coins===topCoins) : [];
-/* tie intro disabled in Top Supporter format */
+/* tie intro disabled in this format */
 lastTieRound = s.tieRound;
 }
 if(!s.tieActive){
