@@ -86,7 +86,7 @@ filter:blur(.4px);
 @keyframes shSpin{to{transform:rotate(360deg);}}
 
 .pill-closed-wrap{margin-bottom:6px;}
-.pill-closed{font-family:var(--font-display); font-size:20px; letter-spacing:1.5px; color:var(--flame-2); text-align:center; text-shadow:var(--outline);}
+.pill-closed{font-family:var(--font); font-weight:700; font-size:14px; letter-spacing:3px; color:var(--steel); text-align:center;}
 [hidden]{display:none !important;}
 
 .timer-label{text-align:center; font-weight:800; font-size:12px; letter-spacing:3px; color:var(--steel); text-transform:uppercase;}
@@ -235,6 +235,35 @@ opacity:0; animation:popIn .35s 1.15s ease forwards;
 .tie-intro-screen{display:none !important;}
 
 .disconnected-note{position:fixed; bottom:10px; left:10px; font-family:var(--font); font-weight:700; font-size:12px; color:var(--steel); background:var(--ink); border:1px solid var(--flame); padding:4px 10px;}
+
+/* quick 2-second #1 screen: everything appears fast, then fades out */
+.winner-screen.hiding{animation:winnerOut .4s ease forwards;}
+@keyframes winnerOut{to{opacity:0;}}
+.winner-avatar-wrap{animation-delay:.05s !important; animation-duration:.4s !important;}
+.crown{animation-delay:.15s !important;}
+.winner-title{animation-delay:.2s !important; animation-duration:.4s !important;}
+.winner-sub{animation-delay:.35s !important;}
+.winner-name{animation-delay:.45s !important;}
+.winner-coins-badge{animation-delay:.55s !important;}
+.thanks{animation-delay:.65s !important;}
+
+/* ===== calm pass: remove flashy effects ===== */
+.shuriken{animation:none; opacity:.35;}
+.shuriken.left{opacity:.2;}
+.ov-card-grain{animation:none;}
+.row.pulse{animation:softHit .5s ease;}
+.row.pulse::after{display:none;}
+@keyframes softHit{40%{filter:brightness(1.2);}}
+.points.bump{animation:softBump .4s ease;}
+@keyframes softBump{40%{transform:scale(1.12);}}
+.bid-float{font-size:16px; animation:softFloat 1s ease-out forwards;}
+@keyframes softFloat{0%{opacity:0; transform:translateY(4px);}25%{opacity:.9;}100%{opacity:0; transform:translateY(-16px);}}
+.bid-ring{display:none;}
+.bid-feed{display:none;}
+.winner-flash{display:none;}
+.portal{opacity:.35; animation-duration:40s;}
+.confetti-layer{display:none;}
+.crown{filter:none;}
 </style>
 </head>
 <body>
@@ -516,6 +545,7 @@ r.row.style.transform = '';
 // trigger its entrance animation once per auction close (not on every
 // state broadcast) and can dismiss it once a new/reset auction begins.
 let winnerShown = false;
+let winnerHideTimer = null;
 
 const WINNER_CONFETTI = ['🔥','✴','✨','💥','⚡'];
 function spawnConfetti(container, count = 20){
@@ -746,13 +776,22 @@ tieTag.hidden = true;
 // ---- Winner screen ----
 const winner = (s.closedVisible && s.board && s.board.length) ? s.board[0] : null;
 const closedPill = document.getElementById('ovClosedPill');
-if(winner){
-closedPill.hidden = true; // winner screen replaces the plain "closed" text
-if(!winnerShown){ showWinnerScreen(winner); winnerShown = true; }
-} else {
-if(winnerShown){ hideWinnerScreen(); winnerShown = false; }
+// Session end: #1 screen shows for ~2 seconds only, then back to the normal board.
 closedPill.hidden = !s.closedVisible;
-if(s.closedVisible) document.getElementById('ovClosedText').textContent = s.closedText || '';
+if(s.closedVisible) document.getElementById('ovClosedText').textContent = 'SESSION ENDED';
+if(winner){
+if(!winnerShown){
+winnerShown = true;
+showWinnerScreen(winner);
+clearTimeout(winnerHideTimer);
+winnerHideTimer = setTimeout(() => {
+const w = document.getElementById('ovWinnerScreen');
+w.classList.add('hiding');
+setTimeout(() => { w.hidden = true; w.classList.remove('hiding'); }, 400);
+}, 2000);
+}
+} else if(winnerShown && !s.closedVisible){
+clearTimeout(winnerHideTimer); hideWinnerScreen(); winnerShown = false;
 }
 
 document.getElementById('ovTotal').textContent = `👥 Total participants: ${s.participants ?? 0}`;
