@@ -495,7 +495,7 @@ const FX_CONFIG = {
   bigSupport: 100,      // from this many points, the fighter dashes through the row
   extraTime: true,      // EXTRA TIME cut-in (snipeActive turns on)
   tieTime: true,        // TIE TIME cut-in (every new tieRound)
-  newTop: true,         // TOP SUPPORTER cut-in when #1 changes hands
+  newTop: false,        // true = also play a TOP SUPPORTER cut-in mid-session when #1 changes hands
   newTopCooldown: 20,   // minimum seconds between two TOP SUPPORTER cut-ins
   ambient: true,        // small flames on row #1 and around the card
   pixel: 2              // size of one pixel; 3 = chunkier and lighter on the GPU
@@ -1390,7 +1390,8 @@ tieTag.hidden = true;
 
 // ---- Voxel cut-ins ----
 // EXTRA TIME plays when snipeActive turns on; seconds gained while it is on
-// show as "+N" on the timer. TOP SUPPORTER plays when #1 changes hands.
+// show as "+N" on the timer. TOP SUPPORTER plays only when the session closes
+// (mid-session on a #1 change only if FX_CONFIG.newTop is true).
 // Nothing plays on the first state, so reloading the page mid-live is quiet.
 const secs = timeToSeconds(s.timeText);
 if(fxPrev && !s.closedVisible){
@@ -1467,7 +1468,6 @@ function startDemo(){
     '+ Waktu':() => { st.tieActive = st.closedVisible = false; st.snipeActive = true; st.secs += 10; push(); },
     'Tie Time':() => { calm(); people[1].coins = people[0].coins; st.tieActive = true; st.tieRound++; st.secs = 30; push(); },
     'Tie 3 orang':() => { calm(); people[1].coins = people[2].coins = people[0].coins; st.tieActive = true; st.tieRound++; st.secs = 30; push(); },
-    'Top Supporter baru':() => { calm(); FX.resetCooldown(); people[1].coins = people[0].coins+50; push(); },
     'Juara akhir':() => { calm(); people[0].coins += 1; push(); st.closedVisible = true; push(); },
     'Reset':() => { calm(); st.secs = 95; push(); }
   };
